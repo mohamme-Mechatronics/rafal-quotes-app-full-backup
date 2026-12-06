@@ -1,0 +1,10 @@
+CREATE TABLE public.app_settings (key text PRIMARY KEY, value numeric NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), text_value text);
+CREATE TABLE public.catalog_items (key text PRIMARY KEY, kind text NOT NULL DEFAULT 'item', category text NOT NULL DEFAULT 'other', category_title text, name text NOT NULL, unit text, price numeric, label text, pdf_url text, specs jsonb NOT NULL DEFAULT '[]', active boolean NOT NULL DEFAULT true, sort integer NOT NULL DEFAULT 0, updated_at timestamptz NOT NULL DEFAULT now(), auto_rules jsonb NOT NULL DEFAULT '[]');
+CREATE TABLE public.customers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), phone text NOT NULL UNIQUE, name text, city text, notes text, system text, last_message text, stage text NOT NULL DEFAULT 'new', unread integer NOT NULL DEFAULT 0, last_at timestamptz NOT NULL DEFAULT now(), created_at timestamptz NOT NULL DEFAULT now(), bot_paused boolean NOT NULL DEFAULT false, channel text NOT NULL DEFAULT 'whatsapp');
+CREATE TABLE public.quotes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), quote_no text NOT NULL DEFAULT ('RAFAL-Q-' || to_char(now(), 'YYMMDD-HH24MISS')), customer_id uuid REFERENCES public.customers(id) ON DELETE SET NULL, customer_name text, phone text, city text, items jsonb NOT NULL DEFAULT '[]', total numeric NOT NULL DEFAULT 0, notes text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX quotes_customer_id_idx ON public.quotes(customer_id);
+GRANT ALL ON public.app_settings, public.catalog_items, public.customers, public.quotes TO service_role;
+ALTER TABLE public.app_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.catalog_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.quotes ENABLE ROW LEVEL SECURITY;
